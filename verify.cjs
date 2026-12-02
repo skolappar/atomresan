@@ -30,8 +30,8 @@ const FACIT_MAT = {
 const FACIT_FUNKTION = {
   'Vad ger kroppen snabb energi när den rör sig?': 'kolhydrater',
   'Vad är byggmaterialet i muskler och hud?': 'proteiner',
-  'Vilket näringsåge är kroppens energiförråd?': 'fetter',
-  'Vilket näringsåge ger mest energi i varje gram?': 'fetter',
+  'Vilket näringsslag är kroppens energiförråd?': 'fetter',
+  'Vilket näringsslag ger mest energi i varje gram?': 'fetter',
   'Hjärnan drivs av sockerarter. Var kommer de ifrån?': 'kolhydrater'
 };
 

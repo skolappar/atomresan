@@ -1,7 +1,7 @@
 {
-  "name": "Matbordet – näringsåg och kroppen, åk 7–9",
+  "name": "Matbordet – näringsslag och kroppen, åk 7–9",
   "short_name": "Matbordet",
-  "description": "Se på maten och välj rätt näringsåge – kolhydrater, proteiner eller fetter – och lär dig vad det gör i kroppen.",
+  "description": "Se på maten och välj rätt näringsslag – kolhydrater, proteiner eller fetter – och lär dig vad det gör i kroppen.",
   "lang": "sv",
   "start_url": "./",
   "display": "standalone",

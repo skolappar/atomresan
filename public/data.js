@@ -15,16 +15,16 @@
   }
 
   /* ------------------------------------------------------------------
-     NIVÅ 1 – maten: vilket näringsåge finns mest av?
+     NIVÅ 1 – maten: vilket näringsslag finns mest av?
      Faktatabel (verify.cjs har samma som handskrivent facit):
      Potatis  ~17 kolh / 2 prot / 0 fett · Havregryn 57,6 / 13,3 / 7
      Kycklingbröst ~0 / 23 / 1,5 · Torsk 0 / 17,8 / 0,7 · Smör 0,6 / 0,6 / 81
      ------------------------------------------------------------------ */
   var niva1 = {
     nr: 1, namn: 'Nivå 1', typ: 'mat',
-    intro: 'Nivå 1. Vilket näringsåge finns mest av i maten?',
-    fragaText: 'Vilket näringsåge finns mest av i maten?',
-    fel1: 'Inte den. Det näringsslag som maten mest av vinner.',
+    intro: 'Nivå 1. Vilket näringsslag finns mest av i maten?',
+    fragaText: 'Vilket näringsslag finns mest av i maten?',
+    fel1: 'Inte den. Det näringsslag som det finns mest av i maten vinner.',
     uppgifter: [
       { mat: 'potatis', rit: 'potatis', svar: 'kolhydrater',
         bra: 'Rätt! Det finns mest kolhydrater i potatis.',
@@ -43,17 +43,17 @@
         fel2: 'Det finns mest fett i smöret.' }
     ]
   };
-  niva1.fraga = function (u) { return 'Vilket näringsåge finns mest av i ' + u.mat + '?'; };
+  niva1.fraga = function (u) { return 'Vilket näringsslag finns mest av i ' + u.mat + '?'; };
   niva1.bra = function (u) { return u.bra; };
   niva1.fel2 = function (u) { return u.fel2; };
 
   /* ------------------------------------------------------------------
-     NIVÅ 2 – funktionen: vad används näringslaget till?
+     NIVÅ 2 – funktionen: vad används näringsslaget till?
      ------------------------------------------------------------------ */
   var niva2 = {
     nr: 2, namn: 'Nivå 2', typ: 'funktion',
-    intro: 'Nivå 2. Vad används näringslaget till i kroppen?',
-    fragaText: 'Vad används näringslaget till i kroppen?',
+    intro: 'Nivå 2. Vad används näringsslaget till i kroppen?',
+    fragaText: 'Vad används näringsslaget till i kroppen?',
     fel1: 'Inte den. Tänk på vad kroppen gör med det.',
     uppgifter: [
       { q: 'Vad ger kroppen snabb energi när den rör sig?', bil: 'blixt', svar: 'kolhydrater',
@@ -62,10 +62,10 @@
       { q: 'Vad är byggmaterialet i muskler och hud?', bil: 'tegel', svar: 'proteiner',
         bra: 'Rätt! Proteiner är byggmaterialet.',
         fel2: 'Proteiner är byggmaterialet i muskler och hud.' },
-      { q: 'Vilket näringsåge är kroppens energiförråd?', bil: 'tunna', svar: 'fetter',
+      { q: 'Vilket näringsslag är kroppens energiförråd?', bil: 'tunna', svar: 'fetter',
         bra: 'Rätt! Fett är kroppens energiförråd.',
         fel2: 'Fett är kroppens energiförråd.' },
-      { q: 'Vilket näringsåge ger mest energi i varje gram?', bil: 'matare', svar: 'fetter',
+      { q: 'Vilket näringsslag ger mest energi i varje gram?', bil: 'matare', svar: 'fetter',
         bra: 'Rätt! Fett ger mest energi i varje gram.',
         fel2: 'Fett ger mest energi i varje gram.' },
       { q: 'Hjärnan drivs av sockerarter. Var kommer de ifrån?', bil: 'hjarla', svar: 'kolhydrater',
@@ -109,7 +109,7 @@
 
   var nivaer = [niva1, niva2, niva3];
 
-  /* Tre brickor = de tre näringslagen, en av dem rätt, ordningen blandas per uppgift */
+  /* Tre brickor = de tre näringsslagen, en av dem rätt, ordningen blandas per uppgift */
   function alternativ(u) {
     return NK.map(function (n) {
       return { t: n.vis, k: n.k, farg: n.farg, ratt: n.k === u.svar };
@@ -117,9 +117,9 @@
   }
 
   var FRASER = {
-    start: 'Välkommen! Se på maten och hitta rätt näringsåge.',
+    start: 'Välkommen! Se på maten och hitta rätt näringsslag.',
     klarniva: 'Nivån är klar!',
-    klar: 'Alla nivåer är klara! Du kan kroppens tre näringsåg!',
+    klar: 'Alla nivåer är klara! Du kan kroppens tre näringsslag!',
     saknasLjud: 'Ljudet är av. Du kan fortsätta tyst.'
   };
 
