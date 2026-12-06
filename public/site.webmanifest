@@ -1,7 +1,7 @@
 {
-  "name": "Matbordet – näringsslag och kroppen, åk 7–9",
-  "short_name": "Matbordet",
-  "description": "Se på maten och välj rätt näringsslag – kolhydrater, proteiner eller fetter – och lär dig vad det gör i kroppen.",
+  "name": "Atomresan – atommodellernas historia, kemi åk 7–9",
+  "short_name": "Atomresan",
+  "description": "Se på bilden, välj atommodell och förstå varför modellen byttes ut – Dalton, Thomson, Rutherford och Bohr.",
   "lang": "sv",
   "start_url": "./",
   "display": "standalone",

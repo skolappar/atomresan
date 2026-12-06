@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 JS = """
 const fs = require('fs');
 require('./public/data.js');
-const D = globalThis.BL || globalThis.window && globalThis.window.BL;
+const D = globalThis.AR;
 const ut = Object.values(D.FRASER);
 for (const nv of D.nivaer) {
   ut.push(nv.intro);

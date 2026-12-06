@@ -1,130 +1,146 @@
-/* Matbordet – data och ALL text appen SÄGER, inklusive ihopsatta meningar.
-   generate.py läser denna fil med node och plockar ut exakt samma strängar som
-   appen kommer att tala, så varje mening får en mp3-fil. */
+/* Atomresan – data och ALL text appen säger (kemi åk 7–9).
+   KE.7-9.2.2 (förklaringsmodellernas historiska framväxt, användbarhet och
+   föränderlighet) och KE.7-9.1.1 (atomer, elektroner och kärnpartiklar).
+   Faktatabell (verify.cjs har samma som handskrivet facit):
+     Dalton 1808      odelbara kulor, olika vikt för olika grundämnen
+     Thomson 1897     elektronen i katodstrålerör; 1904 plumpuddingmodellen
+     Rutherford 1911  guldfolie + alfa-partiklar → liten tung positiv kärna
+     Bohr 1913        elektroner i bestämda skal; förklarade vätgasens linjer
+     Chadwick 1932    neutronen, den andra kärnpartikeln */
 (function () {
   var G = (typeof window !== 'undefined') ? window : globalThis;
 
-  var NK = [
-    { k: 'kolhydrater', vis: 'Kolhydrater', farg: '#E8B94A' },
-    { k: 'proteiner', vis: 'Proteiner', farg: '#2E7D4F' },
-    { k: 'fetter', vis: 'Fetter', farg: '#B4552D' }
-  ];
-  function nk(kk) {
-    for (var i = 0; i < NK.length; i += 1) if (NK[i].k === kk) return NK[i];
-    return NK[0];
-  }
+  var MODELL = {
+    dalton: { vis: 'Daltons modell', farg: '#8C6A4F' },
+    thomson: { vis: 'Thomsons modell', farg: '#2E7D6B' },
+    rutherford: { vis: 'Rutherfords modell', farg: '#B4552D' },
+    bohr: { vis: 'Bohrs modell', farg: '#3B6FA8' }
+  };
+  function modell(k) { return MODELL[k] || MODELL.dalton; }
 
-  /* ------------------------------------------------------------------
-     NIVÅ 1 – maten: vilket näringsslag finns mest av?
-     Faktatabel (verify.cjs har samma som handskrivent facit):
-     Potatis  ~17 kolh / 2 prot / 0 fett · Havregryn 57,6 / 13,3 / 7
-     Kycklingbröst ~0 / 23 / 1,5 · Torsk 0 / 17,8 / 0,7 · Smör 0,6 / 0,6 / 81
-     ------------------------------------------------------------------ */
+  /* Nivå 1 – känn igen modellen på bilden */
   var niva1 = {
-    nr: 1, namn: 'Nivå 1', typ: 'mat',
-    intro: 'Nivå 1. Vilket näringsslag finns mest av i maten?',
-    fragaText: 'Vilket näringsslag finns mest av i maten?',
-    fel1: 'Inte den. Det näringsslag som det finns mest av i maten vinner.',
+    nr: 1, namn: 'Nivå 1',
+    intro: 'Nivå 1. Titta på bilden och välj vilken atommodell det är.',
+    fragaText: 'Vilken atommodell visar bilden?',
+    fel1: 'Inte den. Titta på var elektronerna sitter i bilden.',
     uppgifter: [
-      { mat: 'potatis', rit: 'potatis', svar: 'kolhydrater',
-        bra: 'Rätt! Det finns mest kolhydrater i potatis.',
-        fel2: 'Det finns mest kolhydrater i potatis.' },
-      { mat: 'havregryn', rit: 'havregryn', svar: 'kolhydrater',
-        bra: 'Rätt! Det finns mest kolhydrater i havregryn.',
-        fel2: 'Det finns mest kolhydrater i havregryn.' },
-      { mat: 'kycklingbröstet', rit: 'kyckling', svar: 'proteiner',
-        bra: 'Rätt! Det finns mest protein i kycklingbröstet.',
-        fel2: 'Det finns mest protein i kycklingbröstet.' },
-      { mat: 'torsken', rit: 'torsk', svar: 'proteiner',
-        bra: 'Rätt! Det finns mest protein i torsken.',
-        fel2: 'Det finns mest protein i torsken.' },
-      { mat: 'smöret', rit: 'smor', svar: 'fetter',
-        bra: 'Rätt! Det finns mest fett i smöret.',
-        fel2: 'Det finns mest fett i smöret.' }
+      { rit: 'kula', svar: 'dalton', kort: ['dalton', 'thomson', 'rutherford'],
+        bra: 'Rätt! En massiv, odelbar kula. Så beskrev John Dalton atomen 1808.',
+        fel2: 'Det är Daltons modell: atomen är en liten odelbar kula.' },
+      { rit: 'pudding', svar: 'thomson', kort: ['thomson', 'bohr', 'dalton'],
+        bra: 'Rätt! Små negativa elektroner inbäddade i en positiv massa – Thomsons plumpuddingmodell från 1904.',
+        fel2: 'Det är Thomsons modell: elektronerna sitter utspridda i en positiv massa, som russin i en pudding.' },
+      { rit: 'karna', svar: 'rutherford', kort: ['rutherford', 'dalton', 'bohr'],
+        bra: 'Rätt! En liten tung kärna och nästan bara tomt rum runt omkring – Rutherfords modell från 1911.',
+        fel2: 'Det är Rutherfords modell: en liten kärna i mitten och mest tomt rum runtom.' },
+      { rit: 'skal', svar: 'bohr', kort: ['bohr', 'thomson', 'rutherford'],
+        bra: 'Rätt! Elektronerna går i bestämda skal runt kärnan – Bohrs modell från 1913.',
+        fel2: 'Det är Bohrs modell: elektronerna finns i bestämda skal, som ringar runt kärnan.' },
+      { rit: 'skal3', svar: 'bohr', kort: ['bohr', 'dalton', 'thomson'],
+        bra: 'Rätt! Flera skal runt kärnan. Bohrs modell satte elektronerna i skal med bestämd energi.',
+        fel2: 'Det är Bohrs modell: ringarna är elektronernas skal.' }
     ]
   };
-  niva1.fraga = function (u) { return 'Vilket näringsslag finns mest av i ' + u.mat + '?'; };
+  niva1.fraga = function () { return niva1.fragaText; };
   niva1.bra = function (u) { return u.bra; };
   niva1.fel2 = function (u) { return u.fel2; };
 
-  /* ------------------------------------------------------------------
-     NIVÅ 2 – funktionen: vad används näringsslaget till?
-     ------------------------------------------------------------------ */
+  /* Nivå 2 – vilket experiment gav upptäckten? */
   var niva2 = {
-    nr: 2, namn: 'Nivå 2', typ: 'funktion',
-    intro: 'Nivå 2. Vad används näringsslaget till i kroppen?',
-    fragaText: 'Vad används näringsslaget till i kroppen?',
-    fel1: 'Inte den. Tänk på vad kroppen gör med det.',
+    nr: 2, namn: 'Nivå 2',
+    intro: 'Nivå 2. Se på experimentet och välj vad det visade.',
+    fragaText: 'Vad visade experimentet?',
+    fel1: 'Inte det. Titta på vad som händer i bilden.',
     uppgifter: [
-      { q: 'Vad ger kroppen snabb energi när den rör sig?', bil: 'blixt', svar: 'kolhydrater',
-        bra: 'Rätt! Kolhydrater är kroppens snabbaste energi.',
-        fel2: 'Kroppens snabbaste energi kommer från kolhydrater.' },
-      { q: 'Vad är byggmaterialet i muskler och hud?', bil: 'tegel', svar: 'proteiner',
-        bra: 'Rätt! Proteiner är byggmaterialet.',
-        fel2: 'Proteiner är byggmaterialet i muskler och hud.' },
-      { q: 'Vilket näringsslag är kroppens energiförråd?', bil: 'tunna', svar: 'fetter',
-        bra: 'Rätt! Fett är kroppens energiförråd.',
-        fel2: 'Fett är kroppens energiförråd.' },
-      { q: 'Vilket näringsslag ger mest energi i varje gram?', bil: 'matare', svar: 'fetter',
-        bra: 'Rätt! Fett ger mest energi i varje gram.',
-        fel2: 'Fett ger mest energi i varje gram.' },
-      { q: 'Hjärnan drivs av sockerarter. Var kommer de ifrån?', bil: 'hjarla', svar: 'kolhydrater',
-        bra: 'Rätt! Sockerarter är kolhydrater.',
-        fel2: 'Sockerarter är kolhydrater.' }
+      { rit: 'katod', svar: 'elektron', kort: ['elektron', 'karna', 'skal'],
+        bra: 'Rätt! Strålen i röret bestod av små negativa partiklar – elektronen var upptäckt, 1897.',
+        fel2: 'Katodstråleröret visade att atomen innehåller små negativa partiklar: elektroner.' },
+      { rit: 'folie', svar: 'karna', kort: ['karna', 'elektron', 'skal'],
+        bra: 'Rätt! Några partiklar studsade tillbaka, så det måste finnas en liten tung kärna.',
+        fel2: 'Guldfolieexperimentet visade att atomen har en liten, tung och positiv kärna.' },
+      { rit: 'spektrum', svar: 'skal', kort: ['skal', 'karna', 'elektron'],
+        bra: 'Rätt! Vätgasens ljus gav bara vissa färger – elektronerna har bestämda energier i skal.',
+        fel2: 'Ljuset från vätgas gav bara vissa färger. Det visade att elektronerna sitter i skal med bestämd energi.' },
+      { rit: 'vag', svar: 'vikt', kort: ['vikt', 'karna', 'skal'],
+        bra: 'Rätt! Olika grundämnen vägde olika mycket per atom – varje grundämne har sin egen atom.',
+        fel2: 'Vågen visade att olika grundämnen har atomer med olika vikt.' },
+      { rit: 'folie', svar: 'tomt', kort: ['tomt', 'elektron', 'vikt'],
+        bra: 'Rätt! Nästan alla partiklar gick rakt igenom – atomen är till största delen tom.',
+        fel2: 'Att nästan alla partiklar gick rakt igenom betyder att atomen mest är tomt rum.' }
     ]
   };
-  niva2.fraga = function (u) { return u.q; };
+  niva2.fraga = function () { return niva2.fragaText; };
   niva2.bra = function (u) { return u.bra; };
   niva2.fel2 = function (u) { return u.fel2; };
 
-  /* ------------------------------------------------------------------
-     NIVÅ 3 – situationen: se på bilden, vad behöver kroppen nu?
-     ------------------------------------------------------------------ */
+  /* Nivå 3 – varför ändrades modellen? */
   var niva3 = {
-    nr: 3, namn: 'Nivå 3', typ: 'situation',
-    intro: 'Nivå 3. Se på bilden och välj vad kroppen behöver.',
-    fragaText: 'Se på bilden och välj vad kroppen behöver.',
-    fel1: 'Inte den. Läs frågan en gång till och se på bilden.',
+    nr: 3, namn: 'Nivå 3',
+    intro: 'Nivå 3. Modellen byttes ut. Välj varför.',
+    fragaText: 'Varför byttes modellen ut?',
+    fel1: 'Inte det. Jämför de två modellerna i bilden.',
     uppgifter: [
-      { q: 'Det är kallt ute i skogen. Vad behöver kroppen för att hålla värmen?', bil: 'snoflinga', svar: 'fetter',
-        bra: 'Rätt! Fettet under huden håller kroppen varm.',
-        fel2: 'Fettet under huden håller kroppen varm.' },
-      { q: 'Kotten har tränat styrka. Vad ska bygga upp musklerna nu?', bil: 'hantel', svar: 'proteiner',
-        bra: 'Rätt! Proteiner bygger musklerna.',
-        fel2: 'Proteiner bygger musklerna.' },
-      { q: 'Huden på händerna har nötts och måste byggas ny. Vad behövs?', bil: 'plaster', svar: 'proteiner',
-        bra: 'Rätt! Huden byggs av proteiner.',
-        fel2: 'Huden byggs av proteiner.' },
-      { q: 'Kroppen är nästan tom inför loppet. Vad ger snabb energi?', bil: 'batteri', svar: 'kolhydrater',
-        bra: 'Rätt! Kolhydrater ger snabb energi.',
-        fel2: 'Kolhydrater ger snabb energi.' },
-      { q: 'Kroppen ska lagra energi som ska räcka länge. Vad sparas?', bil: 'lada', svar: 'fetter',
-        bra: 'Rätt! Fett lagras som kroppens energiförråd.',
-        fel2: 'Fett lagras som kroppens energiförråd.' }
+      { rit: 'byte1', svar: 'elektronen', kort: ['elektronen', 'neutronen', 'karnan'],
+        bra: 'Rätt! Elektronen upptäcktes 1897, så kulan kunde inte längre vara odelbar.',
+        fel2: 'Elektronen hade upptäckts. Då kunde atomen inte längre vara en odelbar kula.' },
+      { rit: 'byte2', svar: 'studsade', kort: ['studsade', 'vikt3', 'farg'],
+        bra: 'Rätt! Partiklar som studsade tillbaka visade en liten, tung kärna i mitten.',
+        fel2: 'Partiklarna som studsade tillbaka visade att det finns en liten, tung kärna.' },
+      { rit: 'byte3', svar: 'linjer', kort: ['linjer', 'karnan', 'storlek'],
+        bra: 'Rätt! Vätgasens spektrallinjer visade att elektronerna bara har vissa energier.',
+        fel2: 'Vätgasens spektrallinjer visade att elektronerna bara finns i vissa skal.' },
+      { rit: 'byte4', svar: 'neutronen', kort: ['neutronen', 'elektronen', 'ljuset'],
+        bra: 'Rätt! Neutronen upptäcktes 1932 och blev den andra kärnpartikeln.',
+        fel2: 'Neutronen upptäcktes 1932 och lades till i kärnan.' },
+      { rit: 'byte5', svar: 'nya', kort: ['nya', 'gissning', 'alltid'],
+        bra: 'Rätt! En modell är en förklaring som gäller tills nya rön visar mer.',
+        fel2: 'En modell byts ut när nya undersökningar visar att en bättre förklaring finns.' }
     ]
   };
-  niva3.fraga = function (u) { return u.q; };
+  niva3.fraga = function () { return niva3.fragaText; };
   niva3.bra = function (u) { return u.bra; };
   niva3.fel2 = function (u) { return u.fel2; };
 
   var nivaer = [niva1, niva2, niva3];
 
-  /* Tre brickor = de tre näringsslagen, en av dem rätt, ordningen blandas per uppgift */
+  var TEXT = {
+    dalton: 'Daltons modell', thomson: 'Thomsons modell',
+    rutherford: 'Rutherfords modell', bohr: 'Bohrs modell',
+    elektron: 'Att atomen har små negativa partiklar',
+    karna: 'Att atomen har en liten tung kärna',
+    skal: 'Att elektronerna har bestämda energier',
+    vikt: 'Att grundämnen har olika tunga atomer',
+    tomt: 'Att atomen mest är tomt rum',
+    elektronen: 'Elektronen hade upptäckts',
+    neutronen: 'Neutronen hade upptäckts',
+    karnan: 'Kärnan hade delats',
+    studsade: 'Partiklar studsade tillbaka',
+    vikt3: 'Atomerna vägde för mycket',
+    farg: 'Atomerna hade olika färg',
+    linjer: 'Vätgasens spektrallinjer',
+    storlek: 'Atomerna var för stora',
+    ljuset: 'Ljuset var för starkt',
+    nya: 'Nya rön visade mer',
+    gissning: 'Modellen var bara en gissning',
+    alltid: 'Modellen gäller för alltid'
+  };
+
   function alternativ(u) {
-    return NK.map(function (n) {
-      return { t: n.vis, k: n.k, farg: n.farg, ratt: n.k === u.svar };
+    return u.kort.map(function (k) {
+      return { t: TEXT[k], k: k, farg: (MODELL[k] && MODELL[k].farg) || '#8C6A4F', ratt: k === u.svar };
     });
   }
 
   var FRASER = {
-    start: 'Välkommen! Se på maten och hitta rätt näringsslag.',
+    start: 'Välkommen! Följ med på atomresan: från en odelbar kula till elektroner i skal.',
     klarniva: 'Nivån är klar!',
-    klar: 'Alla nivåer är klara! Du kan kroppens tre näringsslag!',
+    klar: 'Alla nivåer är klara! Du kan atommodellernas resa!',
     saknasLjud: 'Ljudet är av. Du kan fortsätta tyst.'
   };
 
-  G.BL = {
-    NK: NK, nk: nk, nivaer: nivaer,
+  G.AR = {
+    MODELL: MODELL, modell: modell, nivaer: nivaer,
     fraga: function (u, nv) { return nv.fraga(u); },
     bra: function (u, nv) { return nv.bra(u); },
     fel1: function (nv) { return nv.fel1; },

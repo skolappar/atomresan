@@ -1,9 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-label="Matbordet">
-  <rect width="64" height="64" rx="14" fill="#B4552D"/>
-  <circle cx="30" cy="33" r="17" fill="#FBF7EF"/>
-  <circle cx="30" cy="33" r="12.5" fill="none" stroke="#B4552D" stroke-width="2"/>
-  <circle cx="24" cy="33" r="5" fill="#E8B94A"/>
-  <circle cx="30" cy="26" r="5" fill="#2E7D4F"/>
-  <circle cx="36" cy="33" r="5" fill="#B4552D"/>
-  <circle cx="53" cy="12" r="6" fill="#E8B94A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Atomresan">
+  <rect width="64" height="64" rx="14" fill="#3B6FA8"/>
+  <g fill="none" stroke="#FBF7EF" stroke-width="3.2">
+    <ellipse cx="32" cy="32" rx="22" ry="9"/>
+    <ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(60 32 32)"/>
+    <ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(120 32 32)"/>
+  </g>
+  <circle cx="32" cy="32" r="6" fill="#E8B94A"/>
+  <circle cx="53" cy="32" r="3" fill="#FBF7EF"/>
 </svg>

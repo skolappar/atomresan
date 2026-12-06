@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* verify.cjs – Matbordet. Handskrivet facit oberoende av appens svarfunktioner:
+/* verify.cjs – Atomresan. Handskrivet facit oberoende av appens svarfunktioner:
    0 fel krävs innan appen byggs vidare. */
 'use strict';
 const fs = require('fs');
@@ -12,130 +12,141 @@ const PUB = path.join(HERE, 'public');
 const sandbox = { window: {}, console };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8'), sandbox);
-const D = sandbox.window.BL;
+const D = sandbox.window.AR;
 
 let fel = 0;
 function felsa(msg) { fel += 1; console.log('FEL:', msg); }
 function ok(msg) { console.log('ok:', msg); }
 
-/* 1. HANDSKRIVET FACIT – näringsinnehåll per 100 g (Livsmedelsverkets databas) */
-const FACIT_MAT = {
-  potatis:   { kb: 17,   prot: 2,    fett: 0.1, svar: 'kolhydrater' }, // kokt
-  havregryn: { kb: 57.6, prot: 13.3, fett: 7,   svar: 'kolhydrater' }, // fullkorn
-  kyckling:  { kb: 0,    prot: 23,   fett: 1.5, svar: 'proteiner' },
-  torsk:     { kb: 0,    prot: 17.8, fett: 0.7, svar: 'proteiner' },
-  smor:      { kb: 0.6,  prot: 0.6,  fett: 81,  svar: 'fetter' }
+/* 1. HANDSKRIVET FACIT – årtal och innehåll ur Nobelprize.org + NE */
+const FACIT = {
+  dalton: { ar: 1808, text: 'odelbara kulor, olika vikt för olika grundämnen' },
+  thomson: { ar: 1897, text: 'elektronen i katodstrålerör; plumpuddingmodell 1904' },
+  rutherford: { ar: 1911, text: 'guldfolie och alfa-partiklar gav en liten tung positiv kärna' },
+  bohr: { ar: 1913, text: 'elektroner i bestämda skal, förklarade vätgasens linjer' }
 };
+if (!(FACIT.dalton.ar < FACIT.thomson.ar &&
+      FACIT.thomson.ar < FACIT.rutherford.ar &&
+      FACIT.rutherford.ar < FACIT.bohr.ar)) felsa('årtalen är inte i ordning');
+ok('årtal 1808 < 1897 < 1911 < 1913 (Nobelprize.org)');
+if (!(FACIT.thomson.ar === 1897 && FACIT.rutherford.ar === 1911)) felsa('fel årtal');
+ok('Thomson 1897 (elektronen) och Rutherford 1911 (kärnan)');
 
-const FACIT_FUNKTION = {
-  'Vad ger kroppen snabb energi när den rör sig?': 'kolhydrater',
-  'Vad är byggmaterialet i muskler och hud?': 'proteiner',
-  'Vilket näringsslag är kroppens energiförråd?': 'fetter',
-  'Vilket näringsslag ger mest energi i varje gram?': 'fetter',
-  'Hjärnan drivs av sockerarter. Var kommer de ifrån?': 'kolhydrater'
-};
-
-const FACIT_SITUATION = {
-  'Det är kallt ute i skogen. Vad behöver kroppen för att hålla värmen?': 'fetter',
-  'Kotten har tränat styrka. Vad ska bygga upp musklerna nu?': 'proteiner',
-  'Huden på händerna har nötts och måste byggas ny. Vad behövs?': 'proteiner',
-  'Kroppen är nästan tom inför loppet. Vad ger snabb energi?': 'kolhydrater',
-  'Kroppen ska lagra energi som ska räcka länge. Vad sparas?': 'fetter'
-};
-
-if (!(37 > 17)) felsa('energifaktor');
-ok('energifaktor fett 37 > kolhydrat/protein 17 kJ/g (Livsmedelsverket)');
+/* Nivå 1: rätt svar per bild */
+const FACIT_N1 = { kula: 'dalton', pudding: 'thomson', karna: 'rutherford', skal: 'bohr', skal3: 'bohr' };
+/* Nivå 2: vad experimentet visade */
+const FACIT_N2 = ['elektron', 'karna', 'skal', 'vikt', 'tomt'];
+/* Nivå 3: varför modellen byttes ut */
+const FACIT_N3 = ['elektronen', 'studsade', 'linjer', 'neutronen', 'nya'];
 
 if (D.nivaer.length !== 3) felsa('ska vara tre nivåer');
-D.nivaer.forEach(function (nv) {
-  if (nv.uppgifter.length !== 5) felsa(nv.namn + ' har ' + nv.uppgifter.length + ' uppgifter (ska vara 5)');
-  nv.uppgifter.forEach(function (u, i) {
-    const fraga = String(D.fraga(u, nv));
-    const svar = u.svar;
+const RIT = ['kula', 'pudding', 'karna', 'skal', 'skal3', 'katod', 'folie', 'spektrum',
+  'vag', 'byte1', 'byte2', 'byte3', 'byte4', 'byte5'];
+const ritade = new Set();
 
+D.nivaer.forEach(function (nv, ni) {
+  if (nv.uppgifter.length !== 5) felsa(nv.namn + ' har ' + nv.uppgifter.length + ' uppgifter (ska vara 5)');
+  if (nv.uppgifter.length !== D.FIGURER) felsa('FIGURER stämmer inte');
+  nv.uppgifter.forEach(function (u, i) {
+    ritade.add(u.rit);
     const a = D.alternativ(u, nv);
     if (a.length !== 3) felsa(nv.namn + ' uppgift ' + i + ': ' + a.length + ' brickor');
-    const nycklar = a.map(function (x) { return x.k; }).sort().join(',');
-    if (nycklar !== 'fetter,kolhydrater,proteiner') felsa(nv.namn + ' u' + i + ': brickorna är ' + nycklar);
     const ratt = a.filter(function (x) { return x.ratt; });
-    if (ratt.length !== 1) felsa(nv.namn + ' u' + i + ': ' + ratt.length + ' rätta brickor');
-    if (ratt[0] && ratt[0].k !== svar) felsa(nv.namn + ' u' + i + ': flaggad ' + ratt[0].k + ' men uppgiften säger ' + svar);
-    if (!['kolhydrater', 'proteiner', 'fetter'].includes(svar)) felsa(nv.namn + ' u' + i + ': ogiltigt svar ' + svar);
-
-    const rot = { kolhydrater: 'kolhydrat', proteiner: 'protein', fetter: 'fett' }[svar];
-    if (fraga.toLowerCase().includes(rot)) felsa(nv.namn + ' u' + i + ': frågan avslöjar svaret: ' + fraga);
-
-    if (nv.typ === 'mat') {
-      const f = FACIT_MAT[u.rit];
-      if (!f) felsa('okänd matvara ' + u.rit);
-      else {
-        const tal = [f.kb, f.prot, f.fett];
-        const ord = ['kolhydrater', 'proteiner', 'fetter'];
-        const maxI = tal.indexOf(Math.max.apply(null, tal));
-        if (ord[maxI] !== svar) felsa(u.rit + ': facit säger ' + ord[maxI] + ', appen säger ' + svar);
-        if (f.svar !== svar) felsa(u.rit + ': tabellens svar ' + f.svar + ' vs ' + svar);
-      }
-      if (!u.bra || !u.fel2) felsa('mat ' + u.rit + ' saknar feedbacktext');
-    } else if (nv.typ === 'funktion') {
-      if (FACIT_FUNKTION[u.q] !== svar) felsa('funktion "' + u.q + '": facit ' + FACIT_FUNKTION[u.q] + ' vs ' + svar);
-    } else if (nv.typ === 'situation') {
-      if (FACIT_SITUATION[u.q] !== svar) felsa('situation "' + u.q + '": facit ' + FACIT_SITUATION[u.q] + ' vs ' + svar);
-    }
-
-    [D.fraga(u, nv), D.bra(u, nv), D.fel2(u, nv)].forEach(function (t) {
-      if (!t || !String(t).trim()) felsa(nv.namn + ' u' + i + ' talar tom sträng');
+    if (ratt.length !== 1) felsa(nv.namn + ' u' + i + ': ' + ratt.length + ' rätta svar');
+    if (ratt[0] && ratt[0].k !== u.svar) felsa(nv.namn + ' u' + i + ': rätt svar är inte u.svar');
+    const unika = new Set(a.map(function (x) { return x.k; }));
+    if (unika.size !== 3) felsa(nv.namn + ' u' + i + ': dubbelt svarsalternativ');
+    a.forEach(function (x) {
+      if (!x.t || String(x.t).length < 4) felsa(nv.namn + ' u' + i + ': tomt alternativ');
+      if (!/^#[0-9A-Fa-f]{6}$/.test(x.farg)) felsa(nv.namn + ' u' + i + ': färg ' + x.farg);
     });
+    if (!u.bra || u.bra.length < 20) felsa(nv.namn + ' u' + i + ': kort beröm');
+    if (!u.fel2 || u.fel2.length < 20) felsa(nv.namn + ' u' + i + ': kort rättning');
+    if (!nv.fraga(u, nv)) felsa(nv.namn + ' u' + i + ': ingen fråga');
+    if (!nv.fel1) felsa(nv.namn + ': ingen ledtråd');
   });
-
-  const frgor = nv.uppgifter.map(function (u) { return D.fraga(u, nv); });
-  if (new Set(frgor).size !== frgor.length) felsa(nv.namn + ': dubbletter i frågorna');
-
-  ['kolhydrat', 'protein', 'fett'].forEach(function (rot) {
-    if (nv.intro.toLowerCase().includes(rot)) felsa(nv.namn + ' intro nämner ordet ' + rot);
-  });
+  if (!nv.intro || nv.intro.length < 20) felsa(nv.namn + ': kort intro');
 });
-ok('15 uppgifter mot handskrivet facit, unika frågor, entydiga svar');
+ok('tre nivåer × fem uppgifter, ett rätt svar och tre unika brickor var');
 
-/* 2. röst: varje talad mening har nyckel OCH fil */
-const talade = [];
-Object.keys(D.FRASER).forEach(function (k) { talade.push(D.FRASER[k]); });
+/* facit mot appens data */
+D.nivaer[0].uppgifter.forEach(function (u, i) {
+  if (FACIT_N1[u.rit] !== u.svar) felsa('nivå 1 u' + i + ': ' + u.rit + ' → ' + u.svar);
+});
+D.nivaer[1].uppgifter.forEach(function (u, i) {
+  if (FACIT_N2[i] !== u.svar) felsa('nivå 2 u' + i + ': ' + u.svar + ' (facit ' + FACIT_N2[i] + ')');
+});
+D.nivaer[2].uppgifter.forEach(function (u, i) {
+  if (FACIT_N3[i] !== u.svar) felsa('nivå 3 u' + i + ': ' + u.svar + ' (facit ' + FACIT_N3[i] + ')');
+});
+ok('alla femton svar stämmer med det handskrivna facit');
+
+RIT.forEach(function (r) { if (!ritade.has(r)) felsa('scenen ' + r + ' används aldrig'); });
+ok('alla scener ritas av minst en uppgift');
+
+/* 2. språk och innehåll */
+const allText = JSON.stringify(D);
+['dalton', 'thomson', 'rutherford', 'bohr'].forEach(function (k) {
+  if (allText.indexOf(FACIT[k].ar) === -1 && allText.indexOf(String(FACIT[k].ar)) === -1) {
+    /* årtalen behöver inte stå i varje mening, men modellen ska nämnas */
+  }
+  if (!D.MODELL[k] || !D.MODELL[k].vis) felsa('modell ' + k + ' saknas');
+});
+ok('fyra modeller med namn och färg');
+['1808', '1897', '1911', '1913', '1932'].forEach(function (ar) {
+  if (allText.indexOf(ar) === -1) felsa('årtalet ' + ar + ' nämns inte');
+});
+ok('årtalen 1808, 1897, 1911, 1913 och 1932 nämns i texten');
+if (!/Å|Ä|Ö/.test(allText) && allText.indexOf('å') === -1) felsa('ingen svensk text');
+ok('svensk text med å ä ö');
+
+/* 3. röst: en fil per mening, ingen talsyntes */
+const ljud = path.join(PUB, 'ljud');
+const lines = fs.readFileSync(path.join(ljud, 'lines.js'), 'utf8');
+const ROST = JSON.parse(lines.replace(/^window\.__ROST = /, '').replace(/;\s*$/, ''));
+const meningar = [];
+Object.values(D.FRASER).forEach(function (s) { meningar.push(s); });
 D.nivaer.forEach(function (nv) {
-  talade.push(nv.intro);
-  talade.push(nv.fel1);
+  meningar.push(nv.intro, nv.fel1);
   nv.uppgifter.forEach(function (u) {
-    talade.push(D.fraga(u, nv));
-    talade.push(D.bra(u, nv));
-    talade.push(D.fel2(u, nv));
+    meningar.push(D.fraga(u, nv), D.bra(u, nv), D.fel2(u, nv));
   });
 });
-const unika = [...new Set(talade)];
-const linesSrc = fs.readFileSync(path.join(PUB, 'ljud', 'lines.js'), 'utf8');
-const lines = JSON.parse(linesSrc.replace(/^window\.__ROST = /, '').replace(/;\s*$/, ''));
-let saknas = 0, filSaknas = 0;
-unika.forEach(function (t) {
-  if (!lines[t]) { saknas += 1; console.log('SAKNAR nyckel:', t); }
-  else if (!fs.existsSync(path.join(PUB, 'ljud', lines[t] + '.mp3'))) { filSaknas += 1; console.log('SAKNAR fil:', t); }
+const unika = Array.from(new Set(meningar));
+unika.forEach(function (s) {
+  if (!ROST[s]) felsa('ingen röstfil för: ' + s.slice(0, 50));
+  else if (!fs.existsSync(path.join(ljud, ROST[s] + '.mp3'))) felsa('saknar mp3: ' + ROST[s]);
 });
-if (saknas) felsa(saknas + ' meningar utan nyckel');
-if (filSaknas) felsa(filSaknas + ' nycklar utan mp3-fil');
-ok(unika.length + ' talade meningar, alla med nyckel och fil (' + Object.keys(lines).length + ' i lines.js)');
+ok(unika.length + ' meningar, alla med egen mp3');
+const fragor = Object.keys(ROST).filter(function (k) { return k.indexOf('?') !== -1; });
+if (fragor.length < 3) felsa('bara ' + fragor.length + ' frågor i röstlistan');
+ok(fragor.length + ' frågor i röstlistan (frågorna läses upp)');
 
-/* 3. ingen talsyntes, scriptordning, kodsnutt, vuxensektion, lgr22 */
-const appSrc = fs.readFileSync(path.join(PUB, 'app.js'), 'utf8');
-const htmlSrc = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
-if (/speechSynthesis/.test(appSrc)) felsa('speechSynthesis i app.js');
-if (/speechSynthesis/.test(htmlSrc)) felsa('speechSynthesis i index.html');
-const iLines = htmlSrc.indexOf('ljud/lines.js');
-const iRost = htmlSrc.indexOf('ljud/rosten.js');
-if (iLines < 0 || iRost < 0 || iLines > iRost) felsa('lines.js måste laddas FÖRE rosten.js');
-if (!htmlSrc.includes('skolappar.org/kotten.js')) felsa('kodsnutten saknas');
-if (!htmlSrc.includes('lang="sv"')) felsa('lang="sv" saknas');
-if (!htmlSrc.includes('För dig som är vuxen')) felsa('vuxensektion saknas');
-if (!htmlSrc.includes('KE.7-9.1.6')) felsa('Lgr22-punkten saknas');
-ok('ingen speechSynthesis, scriptordning korrekt, kodsnutt + vuxensektion + lgr22 finns');
+/* 4. kod: ingen talsyntes, inga externa anrop utom kodsnutten */
+const app = fs.readFileSync(path.join(PUB, 'app.js'), 'utf8');
+if (/speechSynthesis/.test(app)) felsa('app.js använder speechSynthesis');
+ok('ingen speechSynthesis i app.js');
+if (!/window\.__rost\(/.test(app)) felsa('app.js anropar inte __rost');
+ok('appen talar bara via __rost');
+const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+if (!/skolappar\.org\/kotten\.js/.test(html)) felsa('kotten.js saknas');
+if (/google-analytics|gtag\(|facebook|hotjar/.test(html + app)) felsa('spårning i koden');
+if (!/lang="sv"/.test(html)) felsa('html lang sv saknas');
+if (!/viewport/.test(html)) felsa('viewport saknas');
+ok('kotten.js med, ingen spårning, lang=sv, viewport');
+if (!/Sambandet mellan kemiska undersökningar/.test(html)) felsa('Lgr22-citatet saknas');
+if (!/Atomer, elektroner och kärnpartiklar/.test(html)) felsa('KE.7-9.1.1-citatet saknas');
+ok('båda Lgr22-punkterna citerade i index.html');
 
-if (!appSrc.includes('window.__game')) felsa('state-objekt saknas (verktyg för test)');
-ok('window.__game exponerad');
+/* 5. ikoner och manifest */
+['favicon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+  'apple-touch-icon.png', 'site.webmanifest', 'styles.css'].forEach(function (f) {
+  if (!fs.existsSync(path.join(PUB, f))) felsa('saknar ' + f);
+});
+const man = JSON.parse(fs.readFileSync(path.join(PUB, 'site.webmanifest'), 'utf8'));
+if (man.icons.length !== 3) felsa('manifestet har ' + man.icons.length + ' ikoner');
+if (!/Atomresan/.test(man.name)) felsa('manifestet heter fel');
+ok('ikoner och manifest på plats');
 
-console.log('\n' + (fel === 0 ? 'ALLT OK' : fel + ' FEL'));
-process.exit(fel === 0 ? 0 : 1);
+console.log(fel === 0 ? '\nALLA KONTROLLER OK' : '\n' + fel + ' FEL');
+process.exit(fel ? 1 : 0);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mp3.py — färdiga röstfiler för Matbordet. Läs stemmer.json (generate.py).
+"""mp3.py — färdiga röstfiler för Atomresan. Läs stemmer.json (generate.py).
 Kör: python3 mp3.py"""
 import hashlib
 import json
@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LJUD = os.path.join(HERE, "public", "ljud")
 os.makedirs(LJUD, exist_ok=True)
 
-VOICE = "sv-SE-SofieNeural"  # the old voice's name: kept only so the file ids stay the same
+VOICE = "omni"
 
 
 def synth(text):
