@@ -64,8 +64,20 @@ function modell(namn, cx, cy, r) {
     const p = [[-0.55, -0.3], [-0.1, -0.62], [0.4, -0.35], [0.6, 0.15], [0.15, 0.45],
       [-0.35, 0.5], [-0.68, 0.12], [0.02, -0.02], [0.45, 0.62], [-0.15, 0.78]];
     p.forEach(function (q) { cirkel(cx + q[0] * r * 0.72, cy + q[1] * r * 0.72, r * 0.085, ink); });
+  } else if (namn === 'rutherford') {
+    // a tiny nucleus and electrons somewhere in the empty space around it – no shells (that is Bohr)
+    ctx.setLineDash([r * 0.05, r * 0.09]);
+    cirkel(cx, cy, r * 0.98, null, 'rgba(44,42,38,.18)', Math.max(1, r * 0.02));
+    ctx.setLineDash([]);
+    cirkel(cx, cy, r * 0.11, '#F1C9B4', karna, Math.max(1.5, r * 0.035));
+    [[-0.04, 0.01], [0.04, -0.02], [0.005, 0.045]].forEach(function (q) {
+      cirkel(cx + q[0] * r, cy + q[1] * r, r * 0.04, karna);
+    });
+    [[-0.62, -0.38], [0.5, -0.6], [0.72, 0.28], [-0.2, 0.74], [-0.78, 0.36]].forEach(function (q) {
+      cirkel(cx + q[0] * r, cy + q[1] * r, r * 0.075, guld, '#C99A25', Math.max(1, r * 0.02));
+    });
   } else {
-    const ringar = namn === 'bohr3' ? 3 : (namn === 'bohr' ? 1 : 1);
+    const ringar = namn === 'bohr3' ? 3 : 1;
     ctx.setLineDash([r * 0.16, r * 0.13]);
     ctx.strokeStyle = 'rgba(44,42,38,.42)'; ctx.lineWidth = Math.max(1.5, r * 0.035);
     for (let k = 1; k <= ringar; k += 1) {
